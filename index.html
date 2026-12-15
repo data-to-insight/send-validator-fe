@@ -45,14 +45,14 @@
           <div class="col">
           </div>
             <form id="myForm">
-                  <label for="number">Input a number:</label><br>
-                  <input type="text" id="number" name="number" required><br>
-              <!-- <h1>Select file</h1>
+                  <!-- <label for="number">Input a number:</label><br>
+                  <input type="text" id="number" name="number" required><br> -->
+              <h1>Select file</h1>
               
               <div class="row" >
                 <div class="col">
-                  <input type="file" id="xmlFile" accept=".xml" class="form-control" multiple/>
-                </div> -->
+                  <input type="file" id="xmlFile" accept=".xml" class="form-control" required muiltiple/>
+                </div>
               <div class="row py-2 px-2">
                 <input type="submit" value="Submit" class="btn btn-primary"></input>
              </div>
@@ -65,6 +65,13 @@
           </div>
     </section>
 
+    <section id="download_section" class="container d-none">
+      <button id="downloadBtn">Download JSON</button>
+
+      <script src="main.js"></script>
+      </div>
+    </section>
+
 
         
    <script>
@@ -72,13 +79,12 @@
 
       const myForm = document.getElementById("myForm");
       
-      let number = document.getElementById("number");
-      var num  = number.addEventListener('change',(e)=>{
-        num = e.target.value
-        console.log(num)
-        return num
-      })
-    //   const xmlFile = document.getElementById("xmlFile");
+      const xmlFile = document.getElementById("xmlFile");
+      // var num  = number.addEventListener('change',(e)=>{
+      //   num = e.target.value
+      //   console.log(num)
+      //   return num
+      // })
      
       myForm.addEventListener("submit", function (e) {
          e.preventDefault();
