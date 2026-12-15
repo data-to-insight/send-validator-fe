@@ -376,6 +376,7 @@ async function run_python() {
     console.log(jsonString)
     $("#download_section").removeClass('d-none');
     $("#submitSpinner").addClass('d-none');
+    displayJSON()
 
     document.getElementById("downloadBtn").addEventListener("click", () => {
 
@@ -424,67 +425,83 @@ async function run_python() {
     // Clean up
     URL.revokeObjectURL(url);
 
-    // function downloadJSONAsCSV(endpoint) {
-    //     // Fetch JSON data from the endpoint
-    //     fetch(endpoint)
-    //         .then(response => response.json())
-    //         .then(jsonData => {
-    //             // Convert JSON data to CSV
-    //             let csvData = jsonToCsv(jsonData.items.data); // Add .items.data
-    //             // Create a CSV file and allow the user to download it
-    //             let blob = new Blob([csvData], { type: 'text/csv' });
-    //             let url = window.URL.createObjectURL(blob);
-    //             let a = document.createElement('a');
-    //             a.href = url;
-    //             a.download = 'data.csv';
-    //             document.body.appendChild(a);
-    //             a.click();
-    //         })
-    //         .catch(error => console.error(error));
-    // }
-
-    // function jsonToCsv(jsonData) {
-    //     let csv = '';
-    //     // Get the headers
-    //     let headers = Object.keys(jsonData[0]);
-    //     csv += headers.join(',') + '\n';
-    //     // Add the data
-    //     jsonData.forEach(function (row) {
-    //         let data = headers.map(header => JSON.stringify(row[header])).join(','); // Add JSON.stringify statement
-    //         csv += data + '\n';
-    //     });
-    //     return csv;
-    // }
-
-    // document.getElementById("downloadBtn").addEventListener("click", () => {
-
-    //     // Convert JavaScript object to JSON string
-    //     const jsonString = JSON.stringify(pyodide.globals.get("json_out"), null, 2);
-    //     console.log(jsonString)        
-
-    //     // Create downloadable file
-    //     const blob = new Blob([jsonString], {
-    //         type: "application/json"
-    //     });
-
-    //     // Create temporary download URL
-    //     const url = URL.createObjectURL(blob);
-
-    //     // Create download link
-    //     const a = document.createElement("a");
-    //     a.href = url;
-    //     a.download = "myData.json";
-
-    //     // Trigger download
-    //     a.click();
-
-    //     // Clean up
-    //     URL.revokeObjectURL(url);
-
         
     });
-}
 
+    function displayJSON() {
+
+        // Get JSON string from Pyodide
+        const jsonString = pyodide.globals.get("json_out");
+
+        // Convert JSON string to JavaScript object
+        let data = JSON.parse(jsonString);
+
+        // Ensure data is an array
+        if (!Array.isArray(data)) {
+            data = [data];
+        }
+
+        // Get HTML elements
+        const section = document.getElementById("errors_section");
+        const table = document.getElementById("errorsTable");
+        const thead = table.querySelector("thead");
+        const tbody = table.querySelector("tbody");
+
+        // Clear existing table
+        thead.innerHTML = "";
+        tbody.innerHTML = "";
+
+        // Hide section if no errors
+        if (data.length === 0) {
+            section.classList.add("d-none");
+            document.getElementById("download_section").classList.add("d-none");
+            return;
+        }
+
+        // Display error count
+        document.getElementById("errorCount").textContent =
+            `${data.length} validation errors found`;
+
+        // Get column headers
+        const headers = Object.keys(data[0]);
+
+        // Create table headers
+        const headerRow = document.createElement("tr");
+
+        headers.forEach(header => {
+            const th = document.createElement("th");
+            th.textContent = header;
+            headerRow.appendChild(th);
+        });
+
+        thead.appendChild(headerRow);
+
+        // Create table rows
+        data.forEach(row => {
+
+            const tr = document.createElement("tr");
+
+            headers.forEach(header => {
+
+                const td = document.createElement("td");
+                td.textContent = row[header] ?? "";
+
+                tr.appendChild(td);
+
+            });
+
+            tbody.appendChild(tr);
+
+        });
+
+        // Show errors table
+        section.classList.remove("d-none");
+
+        // Show CSV download button
+        document.getElementById("download_section").classList.remove("d-none");
+
+    }
+}
 
 
 

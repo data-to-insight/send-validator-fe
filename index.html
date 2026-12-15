@@ -61,16 +61,31 @@
                   <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
                   Loading...
                 </div> 
+                <div id="download_section" class="row py-2 px-2 container d-none">
+                  <button id="downloadBtn" class="btn btn-success">Download Errors CSV</button>
+
+                  <script src="main.js"></script>
+                </div>
             </form>
           </div>
-    </section>
 
-    <section id="download_section" class="container d-none">
-      <button id="downloadBtn">Download Errors CSV</button>
-
-      <script src="main.js"></script>
-      </div>
     </section>
+<section id="errors_section" class="container d-none mt-4">
+
+    <h4>Validation Errors</h4>
+
+    <div id="errorCount" class="alert alert-warning"></div>
+
+    <div class="table-responsive">
+        <table id="errorsTable" class="table table-striped table-bordered table-hover">
+            <thead class="table-dark"></thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+</section>
+
+
 
 
         
@@ -93,7 +108,7 @@
          
         run_analysis();
  
-      
+        
       });
     </script>
 
