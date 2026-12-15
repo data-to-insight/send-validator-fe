@@ -375,67 +375,69 @@ async function run_python() {
     const jsonString = pyodide.globals.get("json_out")
     console.log(jsonString)
     $("#download_section").removeClass('d-none');
-}
+    $("#submitSpinner").addClass('d-none');
 
-function downloadJSONAsCSV(endpoint) {
-    // Fetch JSON data from the endpoint
-    fetch(endpoint)
-        .then(response => response.json())
-        .then(jsonData => {
-            // Convert JSON data to CSV
-            let csvData = jsonToCsv(jsonData.items.data); // Add .items.data
-            // Create a CSV file and allow the user to download it
-            let blob = new Blob([csvData], { type: 'text/csv' });
-            let url = window.URL.createObjectURL(blob);
-            let a = document.createElement('a');
-            a.href = url;
-            a.download = 'data.csv';
-            document.body.appendChild(a);
-            a.click();
-        })
-        .catch(error => console.error(error));
-}
+    function downloadJSONAsCSV(endpoint) {
+        // Fetch JSON data from the endpoint
+        fetch(endpoint)
+            .then(response => response.json())
+            .then(jsonData => {
+                // Convert JSON data to CSV
+                let csvData = jsonToCsv(jsonData.items.data); // Add .items.data
+                // Create a CSV file and allow the user to download it
+                let blob = new Blob([csvData], { type: 'text/csv' });
+                let url = window.URL.createObjectURL(blob);
+                let a = document.createElement('a');
+                a.href = url;
+                a.download = 'data.csv';
+                document.body.appendChild(a);
+                a.click();
+            })
+            .catch(error => console.error(error));
+    }
 
-function jsonToCsv(jsonData) {
-    let csv = '';
-    // Get the headers
-    let headers = Object.keys(jsonData[0]);
-    csv += headers.join(',') + '\n';
-    // Add the data
-    jsonData.forEach(function (row) {
-        let data = headers.map(header => JSON.stringify(row[header])).join(','); // Add JSON.stringify statement
-        csv += data + '\n';
+    function jsonToCsv(jsonData) {
+        let csv = '';
+        // Get the headers
+        let headers = Object.keys(jsonData[0]);
+        csv += headers.join(',') + '\n';
+        // Add the data
+        jsonData.forEach(function (row) {
+            let data = headers.map(header => JSON.stringify(row[header])).join(','); // Add JSON.stringify statement
+            csv += data + '\n';
+        });
+        return csv;
+    }
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+
+        // Convert JavaScript object to JSON string
+        const jsonString = JSON.stringify(pyodide.globals.get("json_out"), null, 2);
+        console.log(jsonString)
+        // Create downloadable file
+        const blob = new Blob([jsonString], {
+            type: "application/json"
+        });
+
+        // Create temporary download URL
+        const url = URL.createObjectURL(blob);
+
+        // Create download link
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "myData.json";
+
+        // Trigger download
+        a.click();
+
+        // Clean up
+        URL.revokeObjectURL(url);
+
+        
     });
-    return csv;
 }
 
-document.getElementById("downloadBtn").addEventListener("click", () => {
 
-    // Convert JavaScript object to JSON string
-    const jsonString = json_out
-    // const jsonString = JSON.stringify(pyodide.globals.json_out, null, 2);
-    console.log(jsonString)
-    // Create downloadable file
-    const blob = new Blob([jsonString], {
-        type: "application/json"
-    });
 
-    // Create temporary download URL
-    const url = URL.createObjectURL(blob);
 
-    // Create download link
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "myData.json";
-
-    // Trigger download
-    a.click();
-
-    // Clean up
-    URL.revokeObjectURL(url);
-
-    
-});
-
-$("#submitSpinner").addClass('d-none');
 
